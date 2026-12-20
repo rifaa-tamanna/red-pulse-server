@@ -1,7 +1,6 @@
-import { Router } from "express"
+import { Router } from "express";
+import { getAllUsers } from "./user.controller.ts";
 
-export const userRouter = Router() 
+export const userRouter = Router();
 
-userRouter.get('/', (req, res) => {
-    res.send({data: [1, 2, 3]})
-})
+userRouter.get("/", getAllUsers);
