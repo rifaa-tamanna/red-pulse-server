@@ -1,14 +1,16 @@
-import express, { type Express, type Request, type Response } from 'express';
-import { availabilityRouter } from './modules/availability/availability.route.ts';
+import express, { type Express, type Request, type Response } from "express";
+import router from "./routes/index.ts";
 
 const app: Express = express();
 
-app.use('/availability', availabilityRouter)
+// Middleware
+app.use(express.json());
 
-app.get('/', (req: Request, res: Response) => {
-  res.send(`RedPulse is running on port 5000`);
+app.use('/api/v1', router)
+
+// Test API
+app.get("/", (req: Request, res: Response) => {
+  res.send("RedPulse API is running!");
 });
-
-// app.listen(5000);
 
 export default app;

@@ -6,4 +6,3 @@ availabilityRouter.get('/', (req: Request, res: Response) => {
   res.send("Blood saves lives. RedPulse connects donors to those who need it most.");
 });
 
-// mount the router on an app
