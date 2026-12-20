@@ -1,22 +1,14 @@
-import express, { type Express, type Request, type Response } from "express";
-import cors from "cors";
-import dotenv from "dotenv";
-
-dotenv.config();
+import express, { type Express, type Request, type Response } from 'express';
+import { availabilityRouter } from './modules/availability/availability.route.ts';
 
 const app: Express = express();
-const port: number = Number(process.env.PORT) || 5000;
 
-// Middleware
-app.use(cors());
-app.use(express.json());
+app.use('/availability', availabilityRouter)
 
-// Test API
-app.get("/", (req: Request, res: Response) => {
-  res.send("RedPulse API is running");
+app.get('/', (req: Request, res: Response) => {
+  res.send(`RedPulse is running on port 5000`);
 });
 
-// Start Server
-app.listen(port, () => {
-  console.log(`RedPulse is running on port ${port}`);
-});
+// app.listen(5000);
+
+export default app;
