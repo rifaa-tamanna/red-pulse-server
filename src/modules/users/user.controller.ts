@@ -3,7 +3,7 @@ import userService from "./user.service.ts";
 
 // Get all users
 export const getAllUsers = async(req: Request, res: Response) => {
-  const users = await userService.loadAllUsser()
+  const users = await userService.loadAllUsers()
   res.send({data: users}).json({
     success: true,
     message: "All users fetched successfully Rifa Tamanna",

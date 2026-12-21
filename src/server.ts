@@ -1,7 +1,8 @@
 import app from "./app.ts";
+import { connectToMongoDB } from "./config/db.ts";
 
 const port = Number(process.env.PORT) || 5000;
 
 app.listen(port, () => {
-  console.log(`RedPulse server is running on port ${port}`);
+  connectToMongoDB()
 });
