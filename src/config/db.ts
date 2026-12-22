@@ -12,9 +12,11 @@ export async function connectToMongoDB() {
   try {
     await client.connect();
     console.log("MongoDB connected successfully!");
-    return client.db("red-pulse");
+    return client.db("usersDB");
   } catch (error) {
     console.error("MongoDB connection failed:", error);
     throw error;
   }
 }
+
+export const db = client.db("usersDB")

@@ -2,12 +2,12 @@ import type { Request, Response } from "express";
 import userService from "./user.service.ts";
 
 // Get all users
-export const getAllUsers = async(req: Request, res: Response) => {
-  const users = await userService.loadAllUsers()
-  res.send({data: users}).json({
+export const getAllUsers = async (req: Request, res: Response) => {
+  const users = await userService.loadAllUsers();
+  res.status(200).json({
     success: true,
-    message: "All users fetched successfully Rifa Tamanna",
-    data: [],
+    message: "All users fetched successfully",
+    data: users,
   });
 };
 
