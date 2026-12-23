@@ -3,8 +3,10 @@
 Backend REST API for **RedPulse** — a full-stack Blood Donation Application built with Node.js, Express 5, TypeScript, MongoDB, Better Auth, Zod, SSLCommerz, and Google Gemini AI.
 
 ## Live URLs
-- **API Base URL:** `https://your-server-url.example.com`
-- **Frontend URL:** `https://your-client-url.example.com`
+- **API Base URL:** https://red-pulse-server-opal.vercel.app
+- **Frontend URL:** https://red-pulse-tau.vercel.app
+- **Server GitHub:** https://github.com/rifaa-tamanna/red-pulse-server
+- **Client GitHub:** https://github.com/rifaa-tamanna/red-pulse
 
 ## Features
 - **Authentication & RBAC:** Better Auth MongoDB session verification (`authMiddleware`), `requireRole`, and `requireActiveUser` guards.
