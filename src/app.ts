@@ -1,4 +1,5 @@
 
+import "./types/express.d.ts";
 import express, {
   type Express,
   type NextFunction,

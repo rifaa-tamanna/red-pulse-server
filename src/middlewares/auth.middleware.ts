@@ -1,3 +1,4 @@
+import "../types/express.d.ts";
 import type { Request, Response, NextFunction } from "express";
 import { importJWK, jwtVerify, type JWK } from "jose";
 import { auth } from "../config/auth.ts";
