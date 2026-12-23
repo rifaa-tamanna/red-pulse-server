@@ -8,6 +8,12 @@ import donationRequestController from "./donation-request.controller.ts";
 
 export const donationRequestRouter = Router();
 
+// Public featured (latest 6 pending) donation requests
+donationRequestRouter.get(
+  "/featured",
+  donationRequestController.getFeaturedRequests,
+);
+
 // Public pending donation requests
 donationRequestRouter.get(
   "/public",

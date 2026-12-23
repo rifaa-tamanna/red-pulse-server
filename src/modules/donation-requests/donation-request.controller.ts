@@ -51,6 +51,27 @@ const createDonationRequest = async (req: Request, res: Response) => {
   }
 };
 
+const getFeaturedRequests = async (_req: Request, res: Response) => {
+  try {
+    const result = await donationRequestService.loadPublicPendingRequests({
+      page: 1,
+      limit: 6,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Featured donation requests fetched successfully",
+      data: result.items,
+    });
+  } catch (error) {
+    console.error("Get featured donation requests error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch featured donation requests",
+    });
+  }
+};
+
 const getPublicPendingRequests = async (req: Request, res: Response) => {
   try {
     const result = await donationRequestService.loadPublicPendingRequests({
@@ -431,6 +452,7 @@ const deleteDonationRequest = async (req: Request, res: Response) => {
 
 export default {
   createDonationRequest,
+  getFeaturedRequests,
   getPublicPendingRequests,
   getMyDonationRequests,
   getAllDonationRequests,
