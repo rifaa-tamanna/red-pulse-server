@@ -1,46 +1,79 @@
+import { Router } from "express";
 import {
-  Router,
-  type Request,
-  type Response,
-  type NextFunction,
-} from "express";
-import { authMiddleware } from "../../middlewares/auth.middleware.ts";
-import { userCollection } from "../users/user.collection.ts";
+  authMiddleware,
+  requireActiveUser,
+  requireRole,
+} from "../../middlewares/auth.middleware.ts";
 import donationRequestController from "./donation-request.controller.ts";
 
 export const donationRequestRouter = Router();
 
-const checkActiveUser = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const email = req.authSession?.user.email;
+// Public pending donation requests
+donationRequestRouter.get(
+  "/public",
+  donationRequestController.getPublicPendingRequests,
+);
 
-    const user = await userCollection.findOne({ email });
+// Current user's donation requests
+donationRequestRouter.get(
+  "/my-requests",
+  authMiddleware,
+  donationRequestController.getMyDonationRequests,
+);
 
-    if (!user || user.status === "blocked") {
-      return res.status(403).json({
-        success: false,
-        message: "You are not allowed to create a donation request.",
-      });
-    }
+// Admin & Volunteer: all donation requests
+donationRequestRouter.get(
+  "/",
+  authMiddleware,
+  requireRole("admin", "volunteer"),
+  donationRequestController.getAllDonationRequests,
+);
 
-    next();
-  } catch (error) {
-    console.error("User status check error:", error);
+// Single donation request details (private)
+donationRequestRouter.get(
+  "/:id",
+  authMiddleware,
+  donationRequestController.getDonationRequestById,
+);
 
-    return res.status(500).json({
-      success: false,
-      message: "Failed to verify user status.",
-    });
-  }
-};
-
+// Create donation request (active users only)
 donationRequestRouter.post(
   "/",
   authMiddleware,
-  checkActiveUser,
+  requireActiveUser,
   donationRequestController.createDonationRequest,
+);
+
+// Edit donation request (admin or owner; volunteer blocked)
+donationRequestRouter.patch(
+  "/:id",
+  authMiddleware,
+  requireActiveUser,
+  requireRole("donor", "admin"),
+  donationRequestController.updateDonationRequest,
+);
+
+// Update donation status (admin, volunteer, or owner when inprogress -> done/canceled)
+donationRequestRouter.patch(
+  "/:id/status",
+  authMiddleware,
+  requireActiveUser,
+  donationRequestController.updateDonationStatus,
+);
+
+// Confirm donation (pending -> inprogress)
+donationRequestRouter.post(
+  "/:id/donate",
+  authMiddleware,
+  requireActiveUser,
+  donationRequestController.confirmDonate,
+);
+
+// Delete donation request (admin or owner; volunteer blocked)
+donationRequestRouter.delete(
+  "/:id",
+  authMiddleware,
+  requireActiveUser,
+  requireRole("donor", "admin"),
+  donationRequestController.deleteDonationRequest,
 );
