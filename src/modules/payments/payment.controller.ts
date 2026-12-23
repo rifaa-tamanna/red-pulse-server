@@ -34,17 +34,10 @@ const getAllPayments = async (req: Request, res: Response) => {
       });
     }
 
-    // Admin can see all payments.
-    // Donor and volunteer can see only their own payments.
-    const userId =
-      currentUser.role === "admin"
-        ? undefined
-        : sessionUser.id;
-
+    // Funding page displays all successful organization fundings (PDF requirement).
     const result = await paymentService.loadSuccessfulPayments(
       page,
       limit,
-      userId,
     );
 
     return res.status(200).json({

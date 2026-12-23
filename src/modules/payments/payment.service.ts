@@ -36,7 +36,17 @@ const loadSuccessfulPayments = async (
 
   const [items, total, agg] = await Promise.all([
     paymentCollection
-      .find(filter)
+      .find(filter, {
+        projection: {
+          userName: 1,
+          amount: 1,
+          currency: 1,
+          transactionId: 1,
+          status: 1,
+          fundingDate: 1,
+          createdAt: 1,
+        },
+      })
       .sort({ fundingDate: -1, createdAt: -1 })
       .skip(skip)
       .limit(safeLimit)
