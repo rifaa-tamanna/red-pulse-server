@@ -1,3 +1,4 @@
+
 import { ObjectId } from "mongodb";
 import { userCollection } from "./user.collection.ts";
 import type { IUser } from "./user.model.ts";
@@ -72,24 +73,35 @@ const loadAllUsers = async (params: ListUsersParams = {}) => {
 // Public donor search
 const searchDonors = async (params: SearchDonorsParams) => {
   const filter: Record<string, unknown> = {
-    status: { $ne: "blocked" },
+    role: "donor",
+    status: "active",
   };
 
-  if (params.bloodGroup && params.bloodGroup.trim()) {
+  // Filter by blood group
+  if (params.bloodGroup?.trim()) {
     filter.bloodGroup = params.bloodGroup.trim();
   }
-  if (params.district && params.district.trim()) {
-    filter.district = new RegExp(`^${escapeRegex(params.district.trim())}$`, "i");
+
+  // Filter by district
+  if (params.district?.trim()) {
+    filter.district = new RegExp(
+      `^${escapeRegex(params.district.trim())}$`,
+      "i",
+    );
   }
-  if (params.upazila && params.upazila.trim()) {
-    filter.upazila = new RegExp(`^${escapeRegex(params.upazila.trim())}$`, "i");
+
+  // Filter by upazila
+  if (params.upazila?.trim()) {
+    filter.upazila = new RegExp(
+      `^${escapeRegex(params.upazila.trim())}$`,
+      "i",
+    );
   }
 
   const donors = await userCollection
     .find(filter, {
       projection: {
         name: 1,
-        email: 1,
         image: 1,
         phone: 1,
         bloodGroup: 1,

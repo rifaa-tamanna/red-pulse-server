@@ -10,6 +10,7 @@ import cors from "cors";
 import { toNodeHandler } from "better-auth/node";
 
 import { auth } from "./config/auth.ts";
+import { connectToMongoDB } from "./config/db.ts";
 import router from "./routes/index.ts";
 
 const app: Express = express();
@@ -65,6 +66,20 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     return next();
   }
   return corsMiddleware(req, res, next);
+});
+
+// Ensure shared MongoDB singleton is connected before Better Auth or API routes run
+// (Required on Vercel serverless where server.ts is not executed).
+app.use(async (req: Request, _res: Response, next: NextFunction) => {
+  if (req.path === "/") {
+    return next();
+  }
+  try {
+    await connectToMongoDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
 });
 
 // Better Auth Handler
