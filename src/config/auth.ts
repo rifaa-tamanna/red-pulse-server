@@ -1,7 +1,7 @@
 
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
-import { jwt } from "better-auth/plugins";
+import { bearer, jwt } from "better-auth/plugins";
 
 import { client, db } from "./db.ts";
 
@@ -59,8 +59,8 @@ export const auth = betterAuth({
     },
   },
 
-  // JWT Authentication
-  plugins: [jwt()],
+  // Bearer + JWT Authentication
+  plugins: [bearer(), jwt()],
 
   // User Additional Fields
   user: {

@@ -80,12 +80,25 @@ export const authMiddleware = async (
       }
     });
 
+    console.log("AUTH DEBUG:", {
+      hasAuthorization: headers.has("authorization"),
+      authorizationStartsWithBearer:
+        headers.get("authorization")?.startsWith("Bearer "),
+      hasCookie: headers.has("cookie"),
+    });
+
     // First: Try Better Auth session authentication
     const session = await auth.api.getSession({
       headers,
     });
 
     let email: string | null = session?.user?.email ?? null;
+
+    console.log("SESSION DEBUG:", {
+      sessionFound: !!session,
+      userFound: !!session?.user,
+      emailFound: !!session?.user?.email,
+    });
 
     let sessionUserId: string | null = session?.user?.id ?? null;
 
