@@ -1,3 +1,4 @@
+
 import { Db, MongoClient } from "mongodb";
 import "dotenv/config";
 import dns from "node:dns";
@@ -7,8 +8,10 @@ if (!process.env.VERCEL) {
 }
 
 function getMongoUri(): string {
-  if (process.env.MONGODB_URI?.trim()) {
-    return process.env.MONGODB_URI.trim();
+  const uri = process.env.MONGODB_URI?.trim();
+
+  if (uri) {
+    return uri;
   }
 
   const user = process.env.DB_USER?.trim();
@@ -26,8 +29,8 @@ function getMongoUri(): string {
 const DB_NAME = process.env.MONGODB_DB_NAME?.trim() || "red-pulse";
 
 interface MongoGlobalCache {
-  client: MongoClient | null;
-  db: Db | null;
+  client: MongoClient;
+  db: Db;
   connectPromise: Promise<Db> | null;
   isConnected: boolean;
 }
@@ -39,31 +42,36 @@ const globalForMongo = globalThis as typeof globalThis & {
 if (!globalForMongo.__redpulseMongo) {
   const mongoClient = new MongoClient(getMongoUri(), {
     maxPoolSize: 10,
+    minPoolSize: 0,
     serverSelectionTimeoutMS: 10000,
     connectTimeoutMS: 10000,
     socketTimeoutMS: 45000,
   });
 
-  // Track unexpected topology close so the next request knows connection is no longer active
-  mongoClient.on("close", () => {
-    if (globalForMongo.__redpulseMongo) {
-      globalForMongo.__redpulseMongo.isConnected = false;
-      globalForMongo.__redpulseMongo.connectPromise = null;
-    }
-  });
+  const database = mongoClient.db(DB_NAME);
 
   globalForMongo.__redpulseMongo = {
     client: mongoClient,
-    db: mongoClient.db(DB_NAME),
+    db: database,
     connectPromise: null,
     isConnected: false,
   };
+
+  mongoClient.on("close", () => {
+    const cache = globalForMongo.__redpulseMongo;
+
+    if (cache) {
+      cache.isConnected = false;
+      cache.connectPromise = null;
+      console.warn("MongoDB connection closed.");
+    }
+  });
 }
 
 const cache = globalForMongo.__redpulseMongo;
 
-export const client: MongoClient = cache.client!;
-export const db: Db = cache.db!;
+export const client = cache.client;
+export const db = cache.db;
 
 export async function connectToMongoDB(): Promise<Db> {
   if (cache.isConnected) {
@@ -78,10 +86,12 @@ export async function connectToMongoDB(): Promise<Db> {
         console.log("MongoDB connected successfully!");
         return db;
       })
-      .catch((error) => {
+      .catch((error: unknown) => {
         cache.isConnected = false;
         cache.connectPromise = null;
+
         console.error("MongoDB connection failed:", error);
+
         throw error;
       });
   }

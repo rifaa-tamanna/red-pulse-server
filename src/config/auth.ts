@@ -1,11 +1,14 @@
+
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
-import { bearer, jwt } from "better-auth/plugins";
+import { jwt } from "better-auth/plugins";
+
 import { client, db } from "./db.ts";
 
-const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
-
-const matches = (isValid: (value: string) => boolean, message: string) => ({
+const matches = (
+  isValid: (value: string) => boolean,
+  message: string,
+) => ({
   "~standard": {
     version: 1 as const,
     vendor: "redpulse",
@@ -16,38 +19,50 @@ const matches = (isValid: (value: string) => boolean, message: string) => ({
   },
 });
 
+const BLOOD_GROUPS = [
+  "A+",
+  "A-",
+  "B+",
+  "B-",
+  "AB+",
+  "AB-",
+  "O+",
+  "O-",
+];
+
 const trustedOrigins = Array.from(
   new Set(
     [
-      ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(",") : []),
-      ...(process.env.BETTER_AUTH_URL
-        ? process.env.BETTER_AUTH_URL.split(",")
-        : []),
+      process.env.CLIENT_URL,
+      process.env.NEXT_PUBLIC_APP_URL,
+      process.env.BETTER_AUTH_URL,
     ]
+      .flatMap((origin) => (origin ? origin.split(",") : []))
       .map((origin) => origin.trim().replace(/\/+$/, ""))
       .filter(Boolean),
   ),
 );
 
-const isProduction = process.env.NODE_ENV === "production";
-
 export const auth = betterAuth({
-  secret: process.env.BETTER_AUTH_SECRET,
-  baseURL: process.env.BETTER_AUTH_URL?.trim(),
   trustedOrigins,
 
-  database: mongodbAdapter(db, { client }),
-
+  // Email and Password Authentication
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: false,
   },
 
-  session: {
-    expiresIn: 60 * 60 * 24 * 7, // 7 days
-    updateAge: 60 * 60 * 24, // refresh daily
+  // Google Authentication
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID as string,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+    },
   },
 
+  // JWT Authentication
+  plugins: [jwt()],
+
+  // User Additional Fields
   user: {
     additionalFields: {
       phone: {
@@ -61,6 +76,7 @@ export const auth = betterAuth({
           ),
         },
       },
+
       bloodGroup: {
         type: "string",
         required: false,
@@ -72,22 +88,30 @@ export const auth = betterAuth({
           ),
         },
       },
+
       district: {
         type: "string",
         required: false,
         defaultValue: "",
       },
+
       upazila: {
         type: "string",
         required: false,
         defaultValue: "",
       },
+
+      // Default role: donor
+      // Admin and volunteer roles are assigned manually.
       role: {
         type: "string",
         required: false,
         defaultValue: "donor",
         input: false,
       },
+
+      // Default user status: active
+      // Only admin can change the status.
       status: {
         type: "string",
         required: false,
@@ -97,25 +121,8 @@ export const auth = betterAuth({
     },
   },
 
-  advanced: {
-    defaultCookieAttributes: isProduction
-      ? { sameSite: "none", secure: true, httpOnly: true }
-      : { sameSite: "lax", secure: false, httpOnly: true },
-  },
-
-  plugins: [
-    bearer(),
-    jwt({
-      jwt: {
-        expirationTime: "7d",
-        definePayload: ({ user }) => ({
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: (user as { role?: string }).role ?? "donor",
-          status: (user as { status?: string }).status ?? "active",
-        }),
-      },
-    }),
-  ],
+  // Shared MongoDB Connection
+  database: mongodbAdapter(db, {
+    client,
+  }),
 });
